@@ -8,148 +8,80 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $email     = mysqli_real_escape_string($conn, $_POST['email']);
     $role      = mysqli_real_escape_string($conn, $_POST['role']);
 
-    // Insert into users
+    // Insert into users (plain password as requested)
     $query = "INSERT INTO users (username, password, role, full_name, email) 
               VALUES ('$username', '$password', '$role', '$full_name', '$email')";
     if (mysqli_query($conn, $query)) {
         $user_id = mysqli_insert_id($conn);
 
-        if ($role === 'teacher') {
-            // Add to teachers table
-            $insertTeacher = "INSERT INTO teachers (user_id) VALUES ('$user_id')";
-            mysqli_query($conn, $insertTeacher);
-
-            // Later teacher can be assigned a subject in `subjects`
-        } 
-        elseif ($role === 'student') {
-            $roll_number = mysqli_real_escape_string($conn, $_POST['roll_number']);
-            $semester    = mysqli_real_escape_string($conn, $_POST['semester']);
-            $section     = mysqli_real_escape_string($conn, $_POST['section']);
-
-            // Add to students table
-            $insertStudent = "INSERT INTO students (user_id, roll_number, semester, section) 
-                              VALUES ('$user_id', '$roll_number', '$semester', '$section')";
-            mysqli_query($conn, $insertStudent);
+        if ($role === 'student') {
+            $semester = mysqli_real_escape_string($conn, $_POST['semester']);
+            $section  = mysqli_real_escape_string($conn, $_POST['section']);
+            mysqli_query($conn, "INSERT INTO students (user_id, roll_number, semester, section) VALUES ($user_id, NULL, '$semester', '$section')");
+        } elseif ($role === 'teacher') {
+            mysqli_query($conn, "INSERT INTO teachers (user_id) VALUES ($user_id)");
         }
-
-        echo "Signup successful!";
+        $_SESSION['success'] = "Account created. You can log in now.";
+        header('Location: auth/login.php'); exit();
     } else {
-        echo "Error: " . mysqli_error($conn);
+        $_SESSION['error'] = "Signup failed: " . mysqli_error($conn);
     }
 }
+include(__DIR__ . '/includes/header.php');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sign Up</title>
-<style>
-    /* Basic Reset */
-    * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        font-family: Arial, sans-serif;
-    }
-
-    body {
-        background: #f0f2f5;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-    }
-
-    form {
-        background: #ffffff;
-        padding: 30px 40px;
-        border-radius: 10px;
-        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-        width: 100%;
-        max-width: 400px;
-    }
-
-    form h2 {
-        text-align: center;
-        margin-bottom: 20px;
-        color: #333;
-    }
-
-    input, select {
-        width: 100%;
-        padding: 12px 15px;
-        margin-bottom: 15px;
-        border: 1px solid #ccc;
-        border-radius: 6px;
-        font-size: 14px;
-        transition: border-color 0.3s;
-    }
-
-    input:focus, select:focus {
-        border-color: #007bff;
-        outline: none;
-    }
-
-    button {
-        width: 100%;
-        padding: 12px;
-        background-color: #007bff;
-        border: none;
-        border-radius: 6px;
-        color: white;
-        font-size: 16px;
-        cursor: pointer;
-        transition: background-color 0.3s;
-    }
-
-    button:hover {
-        background-color: #0056b3;
-    }
-
-    #studentFields {
-        margin-top: 10px;
-        padding: 10px;
-        background-color: #f9f9f9;
-        border-radius: 6px;
-    }
-
-    #studentFields input {
-        margin-bottom: 10px;
-    }
-</style>
-</head>
-<body>
-
-<form action="signup.php" method="POST">
-    <h2>Create Account</h2>
-    <input type="text" name="username" placeholder="Username" required>
-    <input type="password" name="password" placeholder="Password" required>
-    <input type="text" name="full_name" placeholder="Full Name" required>
-    <input type="email" name="email" placeholder="Email" required>
-
-    <select name="role" required onchange="toggleFields(this.value)">
-        <option value="">Select Role</option>
-        <option value="teacher">Teacher</option>
-        <option value="student">Student</option>
-    </select>
-
-    <!-- Student extra fields -->
-    <div id="studentFields" style="display:none;">
-        <input type="text" name="roll_number" placeholder="Roll Number">
-        <input type="text" name="semester" placeholder="Semester">
-        <input type="text" name="section" placeholder="Section">
+<h2>Create an Account</h2>
+<form method="post" style="max-width:640px">
+  <div class="row">
+    <div>
+      <label>Full Name</label>
+      <input type="text" name="full_name" required>
     </div>
-
-    <button type="submit">Sign Up</button>
+    <div>
+      <label>Username</label>
+      <input type="text" name="username" required>
+    </div>
+  </div>
+  <div class="row">
+    <div class="toggle-wrap">
+      <label>Password</label>
+      <input type="password" id="signupPassword" name="password" required>
+      <span class="toggle-eye" onclick="const i=document.getElementById('signupPassword'); i.type=i.type==='password'?'text':'password';">👁</span>
+    </div>
+    <div>
+      <label>Email</label>
+      <input type="email" name="email" required>
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <label>Role</label>
+      <select name="role" id="roleSelect" required onchange="document.getElementById('studentFields').style.display = this.value==='student'?'block':'none';">
+        <option value="student">Student</option>
+        <option value="teacher">Teacher</option>
+      </select>
+    </div>
+    <div id="studentFields" style="display:block">
+      <div class="row">
+        <div>
+          <label>Semester</label>
+          <select name="semester">
+            <?php for($i=1;$i<=8;$i++){ echo "<option value='$i'>$i</option>"; } ?>
+          </select>
+        </div>
+        <div>
+          <label>Section</label>
+          <select name="section">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:8px">
+    <button type="submit">Sign up</button>
+    <a href="/Student_management/auth/login.php" class="button secondary" style="display:inline-block;padding:10px 14px;border-radius:12px;background:#334155;color:#fff">Back to login</a>
+  </div>
 </form>
-
-<script>
-function toggleFields(role) {
-    document.getElementById("studentFields").style.display =
-        (role === "student") ? "block" : "none";
-}
-</script>
-
-</body>
-</html>
+<?php include(__DIR__ . '/includes/footer.php'); ?>

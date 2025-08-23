@@ -1,3 +1,4 @@
+<?php include(__DIR__.'/../includes/header.php'); ?>
 <?php 
 include(__DIR__ . '/../config/config.php');
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 'teacher') {
@@ -52,16 +53,35 @@ $subjects = mysqli_query($conn, "SELECT subject_id, subject_name, class
     <?php if(isset($_SESSION['message'])) echo "<p style='color:green'>".$_SESSION['message']."</p>"; unset($_SESSION['message']); ?>
 
     <form method="post">
+    <div class="row">
+      <div>
+        <label>Semester</label>
+        <select id="semesterSelect">
+          <option value="">-- Select Semester --</option>
+          <option value='1'>1</option>
+<option value='2'>2</option>
+<option value='3'>3</option>
+<option value='4'>4</option>
+<option value='5'>5</option>
+<option value='6'>6</option>
+<option value='7'>7</option>
+<option value='8'>8</option>
+        </select>
+      </div>
+      <div>
+        <label>Section (optional)</label>
+        <select id="sectionSelect">
+          <option value="">All</option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+        </select>
+      </div>
+    </div>
+    
         <div class="form-group">
             <label>Select Subject:</label>
-            <select name="subject_id" id="subjectSelect" required>
-                <option value="">-- Select Subject --</option>
-                <?php while($subject = mysqli_fetch_assoc($subjects)): ?>
-                    <option value="<?php echo $subject['subject_id']; ?>" data-class="<?php echo $subject['class']; ?>">
-                        <?php echo $subject['subject_name'] . ' (' . $subject['class'] . ')'; ?>
-                    </option>
-                <?php endwhile; ?>
-            </select>
+            <select name="subject_id" id="subjectSelect" required><option value="">-- Select Subject --</option></select>
         </div>
         
         <div class="form-group">
@@ -106,3 +126,36 @@ document.getElementById('subjectSelect').addEventListener('change', function() {
 </script>
 </body>
 </html>
+<?php include(__DIR__.'/../includes/footer.php'); ?>
+
+<script>
+const semSel = document.getElementById('semesterSelect');
+const secSel = document.getElementById('sectionSelect');
+const subSel = document.getElementById('subjectSelect');
+
+function loadSubjects(){
+  subSel.innerHTML = '<option value="">-- Select Subject --</option>';
+  if(!semSel.value) return;
+  fetch('get_subjects.php?semester='+encodeURIComponent(semSel.value))
+    .then(r=>r.text())
+    .then(html=>{ subSel.innerHTML = '<option value="">-- Select Subject --</option>'+html; });
+}
+
+function loadStudents(){
+  const sid = subSel.value;
+  if(!sid) return;
+  const sec = secSel.value ? '&section='+encodeURIComponent(secSel.value) : '';
+  fetch('get_student.php?subject_id='+encodeURIComponent(sid)+sec)
+    .then(r=>r.text())
+    .then(html=>{
+      const table = document.querySelector('.students-list table');
+      if(table){
+        table.innerHTML = `<tr><th>Roll No</th><th>Name</th><th>Status</th></tr>` + html;
+      }
+    });
+}
+
+semSel?.addEventListener('change', loadSubjects);
+secSel?.addEventListener('change', loadStudents);
+subSel?.addEventListener('change', loadStudents);
+</script>

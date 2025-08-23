@@ -6,8 +6,15 @@ if(!isset($_SESSION['user_id']) || $_SESSION['role'] != 'admin'){
     exit();
 }
 
-// Fetch all users
-$users = mysqli_query($conn, "SELECT * FROM users ORDER BY role, full_name");
+// Fetch all teachers ordered by ID ascending
+$teachers = mysqli_query($conn, "SELECT * FROM users WHERE role='teacher' ORDER BY id ASC");
+
+// Fetch all students ordered by ID ascending
+$students = mysqli_query($conn, "SELECT u.*, s.roll_number, s.semester, s.section 
+                                FROM users u 
+                                JOIN students s ON u.id = s.user_id 
+                                WHERE u.role='student' 
+                                ORDER BY u.id ASC");
 ?>
 
 <!DOCTYPE html>
@@ -15,7 +22,7 @@ $users = mysqli_query($conn, "SELECT * FROM users ORDER BY role, full_name");
 <head>
     <title>Manage Users</title>
     <style>
-        /* Reset & base */
+               /* Reset & base */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -50,6 +57,12 @@ $users = mysqli_query($conn, "SELECT * FROM users ORDER BY role, full_name");
             text-decoration: underline;
         }
 
+        h2 {
+            margin-top: 40px;
+            margin-bottom: 10px;
+            color: #007bff;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -57,6 +70,7 @@ $users = mysqli_query($conn, "SELECT * FROM users ORDER BY role, full_name");
             border-radius: 8px;
             overflow: hidden;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
         }
 
         table th, table td {
@@ -126,23 +140,51 @@ $users = mysqli_query($conn, "SELECT * FROM users ORDER BY role, full_name");
     </nav>
 </header>
 
+<!-- Teachers Table -->
+<h2>Teachers</h2>
 <table>
     <tr>
         <th>ID</th>
         <th>Full Name</th>
         <th>Username</th>
-        <th>Role</th>
         <th>Actions</th>
     </tr>
-    <?php while($user = mysqli_fetch_assoc($users)): ?>
+    <?php while($teacher = mysqli_fetch_assoc($teachers)): ?>
     <tr>
-        <td data-label="ID"><?php echo $user['id']; ?></td>
-        <td data-label="Full Name"><?php echo $user['full_name']; ?></td>
-        <td data-label="Username"><?php echo $user['username']; ?></td>
-        <td data-label="Role"><?php echo $user['role']; ?></td>
+        <td data-label="ID"><?php echo $teacher['id']; ?></td>
+        <td data-label="Full Name"><?php echo $teacher['full_name']; ?></td>
+        <td data-label="Username"><?php echo $teacher['username']; ?></td>
         <td data-label="Actions">
-            <a href="edit_user.php?id=<?php echo $user['id']; ?>">Edit</a> | 
-            <a href="delete_user.php?id=<?php echo $user['id']; ?>" onclick="return confirm('Delete this user?')">Delete</a>
+            <a href="edit_user.php?id=<?php echo $teacher['id']; ?>">Edit</a> | 
+            <a href="delete_user.php?id=<?php echo $teacher['id']; ?>" onclick="return confirm('Delete this teacher?')">Delete</a>
+        </td>
+    </tr>
+    <?php endwhile; ?>
+</table>
+
+<!-- Students Table -->
+<h2>Students</h2>
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Full Name</th>
+        <th>Username</th>
+        <th>Roll No</th>
+        <th>Semester</th>
+        <th>Section</th>
+        <th>Actions</th>
+    </tr>
+    <?php while($student = mysqli_fetch_assoc($students)): ?>
+    <tr>
+        <td data-label="ID"><?php echo $student['id']; ?></td>
+        <td data-label="Full Name"><?php echo $student['full_name']; ?></td>
+        <td data-label="Username"><?php echo $student['username']; ?></td>
+        <td data-label="Roll No"><?php echo $student['roll_number']; ?></td>
+        <td data-label="Semester"><?php echo $student['semester']; ?></td>
+        <td data-label="Section"><?php echo $student['section']; ?></td>
+        <td data-label="Actions">
+            <a href="edit_user.php?id=<?php echo $student['id']; ?>">Edit</a> | 
+            <a href="delete_user.php?id=<?php echo $student['id']; ?>" onclick="return confirm('Delete this student?')">Delete</a>
         </td>
     </tr>
     <?php endwhile; ?>

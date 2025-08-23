@@ -10,10 +10,10 @@ if(!isset($_SESSION['user_id']) || $_SESSION['role'] != 'admin'){
 if($_SERVER['REQUEST_METHOD'] == 'POST'){
     $teacher_id = $_POST['teacher_id'];
     $subject_name = $_POST['subject_name'];
-    $class = $_POST['class'];
+    $semester = $_POST['semester'];
 
-    $query = "INSERT INTO subjects (teacher_id, subject_name, class) 
-              VALUES ($teacher_id, '$subject_name', '$class')";
+    $query = "INSERT INTO subjects (teacher_id, subject_name, semester) 
+              VALUES ($teacher_id, '$subject_name', '$semester')";
     mysqli_query($conn, $query);
     $_SESSION['message'] = "Subject added successfully";
     header('Location: add_subject.php');
@@ -56,8 +56,8 @@ $teachers = mysqli_query($conn, "SELECT t.teacher_id, u.full_name
         <label>Subject Name:</label>
         <input type="text" name="subject_name" required><br><br>
 
-        <label>Class:</label>
-        <input type="text" name="class" required><br><br>
+        <label>Semester:</label>
+        <input type="text" name="semester" required><br><br>
 
         <button type="submit">Add Subject</button>
     </form>

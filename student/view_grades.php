@@ -12,7 +12,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 'student') {
 <html>
 <head>
     <title>My Grades</title>
-    <link rel="stylesheet" type="text/css" href="..\assests\css\style.css">
+    <link rel="stylesheet" type="text/css" href="..\assets\css\style.css">
 </head>
 <body>
     <header>
