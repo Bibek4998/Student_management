@@ -1,4 +1,5 @@
 <?php
+session_start();
 // Database configuration
 $host = "localhost";
 $username = "root";
@@ -10,6 +11,4 @@ $conn = mysqli_connect($host, $username, $password, $database);
 if (!$conn) {
     die("Connection failed: ");
 }
-
-session_start();
 ?>

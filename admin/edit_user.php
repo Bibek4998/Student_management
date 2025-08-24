@@ -27,12 +27,6 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
 
     $query = "UPDATE users SET full_name='$full_name', username='$username', role='$role'";
 
-    // If password is set, update it
-    if(!empty($_POST['password'])){
-        $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-        $query .= ", password='$password'";
-    }
-
     $query .= " WHERE id=$id";
 
     if(mysqli_query($conn, $query)){
@@ -69,8 +63,6 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         <label>Username:</label><br>
         <input type="text" name="username" value="<?php echo $user['username']; ?>" required><br><br>
 
-        <label>Password (leave blank to keep current):</label><br>
-        <input type="password" name="password"><br><br>
 
         <label>Role:</label><br>
         <select name="role" required>
