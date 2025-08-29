@@ -6,12 +6,12 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 'admin') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $full_name = mysqli_real_escape_string($conn, $_POST['full_name']);
-    $username = mysqli_real_escape_string($conn, $_POST['username']);
-    $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-    $roll_number = mysqli_real_escape_string($conn, $_POST['roll_number']);
-    $class = mysqli_real_escape_string($conn, $_POST['class']);
-    $section = mysqli_real_escape_string($conn, $_POST['section']);
+    $full_name =($conn, $_POST['full_name']);
+    $username = $conn, $_POST['username']);
+    $password = $_POST['password'];
+    $roll_number = ($conn, $_POST['roll_number']);
+    $class = ($conn, $_POST['class']);
+    $section = ($conn, $_POST['section']);
 
     // Insert into users table
     mysqli_query($conn, "INSERT INTO users (username, password, role, full_name) 

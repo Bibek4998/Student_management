@@ -20,9 +20,9 @@ include('../includes/header.php');
     <?php while($r = mysqli_fetch_assoc($rows)): ?>
       <tr>
         <td><?php echo $r['subject_id']; ?></td>
-        <td><?php echo htmlspecialchars($r['subject_name']); ?></td>
-        <td><?php echo htmlspecialchars($r['semester']); ?></td>
-        <td><?php echo htmlspecialchars($r['full_name']); ?></td>
+        <td><?php echo ($r['subject_name']); ?></td>
+        <td><?php echo ($r['semester']); ?></td>
+        <td><?php echo ($r['full_name']); ?></td>
         <td><a href="?delete=<?php echo $r['subject_id']; ?>" onclick="return confirm('Delete subject?')">Delete</a></td>
       </tr>
     <?php endwhile; ?>
